@@ -1,0 +1,72 @@
+//
+//  .gitignore.
+//  Challenge17
+//
+//  Created by gustavo on 19/08/26.
+//
+
+# =========================
+# macOS
+# =========================
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+
+# =========================
+# Xcode
+# =========================
+build/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata/
+*.xccheckout
+*.moved-aside
+DerivedData/
+*.hmap
+*.ipa
+*.xcuserstate
+
+# =========================
+# Swift Package Manager (SPM)
+# =========================
+.build/
+*.swiftsourceinfo
+# Ignorar o diretório oculto do SPM dentro do Xcode
+.swiftpm/xcode/xcuserdata/
+
+# =========================
+# CocoaPods (Caso decida usar no futuro)
+# =========================
+# Recomendado: Não ignorar o Podfile.lock, mas ignorar o diretório Pods
+Pods/
+# Opcional: Ignorar o xcworkspace gerado pelo CocoaPods se quiser focar no .xcodeproj
+# *.xcworkspace/
+
+# =========================
+# Carthage (Caso decida usar no futuro)
+# =========================
+Carthage/Build/
+
+# =========================
+# Fastlane (Para automação de deploy)
+# =========================
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# =========================
+# Arquivos de Crash/Logs
+# =========================
+*.crash
+*.log
