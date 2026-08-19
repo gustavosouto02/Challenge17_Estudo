@@ -18,6 +18,8 @@ final class WorkoutManager: NSObject, HKWorkoutSessionDelegate, HKLiveWorkoutBui
     // daddos da tela
     var heartRate: Double = 0
     var activeEnergy: Double = 0
+    var sessionStartDate: Date?
+
     
     var isRunning = false
     
@@ -44,13 +46,14 @@ final class WorkoutManager: NSObject, HKWorkoutSessionDelegate, HKLiveWorkoutBui
         builder?.delegate = self
         
         let startDate = Date()
+        
+        self.isRunning = true
+        self.sessionStartDate = startDate
+        
         session?.startActivity(with: startDate)
         builder?.beginCollection(withStart: startDate){ success, error in
             if success {
-                Task { @MainActor in
-                    self.isRunning = true
-                    print("Festa Iniciada!")
-                }
+                print("Festa Iniciada no HealthKit!")
             }
         }
     }
@@ -62,6 +65,7 @@ final class WorkoutManager: NSObject, HKWorkoutSessionDelegate, HKLiveWorkoutBui
             self.builder?.finishWorkout { workout, error in
                 Task { @MainActor in
                     self.isRunning = false
+                    self.sessionStartDate = nil 
                     print("Festa Finalizada!")
                 }
             }

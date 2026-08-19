@@ -80,7 +80,7 @@ struct WatchPartyView: View {
             
             VStack(spacing: 8) {
                 HStack(spacing: 12) {
-                    if let startDate = workoutManager.session?.startDate {
+                    if let startDate = workoutManager.sessionStartDate {
                         VStack {
                             Text(startDate, style: .timer).font(.system(size: 14, weight: .semibold, design: .rounded).monospacedDigit()).foregroundColor(.yellow)
                             Text("Festa").font(.system(size: 9)).foregroundColor(.secondary)

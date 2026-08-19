@@ -27,13 +27,13 @@ final class PhoneWorkoutManager {
     
     /// Inicia o monitoramento de passos pelo sensor de movimento do iPhone
     func startWorkout() {
+        self.startDate = Date()
+        self.isRunning = true
+        
         guard CMPedometer.isStepCountingAvailable() else {
             print("⚠️ Pedômetro não está disponível neste dispositivo (Simuladores não possuem pedômetro).")
             return
         }
-        
-        self.startDate = Date()
-        self.isRunning = true
         
         pedometer.startUpdates(from: Date()) { [weak self] data, error in
             guard let self = self, let data = data, error == nil else {
@@ -55,6 +55,7 @@ final class PhoneWorkoutManager {
     /// Encerra o monitoramento
     func endWorkout() {
         pedometer.stopUpdates()
+        self.startDate = nil
         self.isRunning = false
         
         // TODO na Fase Final: Poderíamos pegar o total acumulado aqui e salvar
