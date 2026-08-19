@@ -80,7 +80,7 @@ struct DrinkSelectionView: View {
     private func startParty() {
         // Envia as bebidas para o Apple Watch
         let drinksArray = Array(selectedDrinks)
-        WatchConnectivityManager.shared.sendSelectedDrinks(drinksArray)
+        WatchConnectivityManager.shared.sendStartPartyCommand(with: drinksArray)
         
         print("Bebidas enviadas para o Watch!")
         // TODO: Mostrar um Alert ou mudar o estado para a tela de "Festa Ativa"

@@ -13,8 +13,12 @@ import Observation
 final class WatchConnectivityManager: NSObject, WCSessionDelegate {
     static let shared = WatchConnectivityManager()
     
-    // Lista de bebidas que serão enviadas/recebidas para a "Festa"
-    var selectedDrinks: [DrinkModel] = []
+    // Agora o Manager apenas reage aos comandos e a UI decide o que fazer.
+    var remoteDrinksStart: [DrinkModel] = []
+    var isRemotePartyStarted = false
+    var lastReceivedDrinkEvent: DrinkEvent?
+    var shouldEndParty = false
+
     
     private override init() {
         super.init()
@@ -25,62 +29,88 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
         }
     }
     
-    // Envia a configuração inicial da festa para o Watch
-    func sendSelectedDrinks(_ drinks: [DrinkModel]) {
-        guard WCSession.default.activationState == .activated else { return }
+    // MARK: - Envio (Transmitindo Ações)
+    
+    /// 1. Avisa o outro dispositivo que a festa começou com o Arsenal X
+    func sendStartPartyCommand(with arsenal: [DrinkModel]) {
         
         do {
-            let encoder = JSONEncoder()
-            let data = try encoder.encode(drinks)
-            let dictionary = ["partyDrinks": data]
-            
-            // Usamos sendMessage para envio imediato (exige que o app do watch esteja aberto/alcançável)
-            WCSession.default.sendMessage(dictionary, replyHandler: nil) { error in
-                print("❌ Erro ao enviar bebidas pro Watch: \(error.localizedDescription)")
-            }
+            let data = try JSONEncoder().encode(arsenal)
+            let message: [String: Any] = ["command": "START_PARTY", "arsenalData": data]
+            WCSession.default.sendMessage(message, replyHandler: nil)
         } catch {
-            print("❌ Erro ao encodar bebidas: \(error)")
+            print("Erro ao encodar: \(error)")
         }
     }
     
-    // MARK: - WCSessionDelegate
-    
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?){
+    /// 2. Avisa o outro dispositivo que uma bebida acabou de ser tomada
+    func sendDrinkEvent(_ event: DrinkEvent) {
+        guard WCSession.default.isReachable else { return }
         
-        if let error = error {
-            print("⚠️ Erro de ativação da Sessão: \(error.localizedDescription)")
-        } else {
-            print("✅ WCSession ativada no estado: \(activationState.rawValue)")
-        }
+        // Criamos um DTO rápido porque DrinkEvent é @Model (SwiftData) e exige Codable
+        let eventPayload: [String: Any] = [
+            "command": "REGISTER_DRINK",
+            "name": event.drinkName,
+            "volume": event.volumeConsumedML,
+            "pureAlcohol": event.pureAlcoholML,
+            "calories": event.calories,
+            "timestamp": event.timestamp.timeIntervalSince1970
+        ]
+        
+        WCSession.default.sendMessage(eventPayload, replyHandler: nil)
     }
     
-    // Ouve mensagens chegando do outro dispositivo
+    // MARK: - Recebimento (WCSessionDelegate)
+    
     func session(_ session: WCSession, didReceiveMessage message: [String : Any]) {
-        if let drinksData = message["partyDrinks"] as? Data {
-            do {
-                let decoder = JSONDecoder()
-                let drinks = try decoder.decode([DrinkModel].self, from: drinksData)
-                
-                // Atualizamos a UI sempre na Main Thread
-                Task { @MainActor in
-                    self.selectedDrinks = drinks
-                    print("✅ Bebidas recebidas e configuradas com sucesso!")
+        guard let command = message["command"] as? String else { return }
+        
+        Task { @MainActor in
+            switch command {
+            case "START_PARTY":
+                if let data = message["arsenalData"] as? Data,
+                   let drinks = try? JSONDecoder().decode([DrinkModel].self, from: data) {
+                    self.remoteDrinksStart = drinks
+                    self.isRemotePartyStarted = true
+                    print("📲 O outro dispositivo iniciou a festa!")
                 }
-            } catch {
-                print("❌ Erro ao decodar bebidas: \(error)")
+                
+            case "REGISTER_DRINK":
+                if let name = message["name"] as? String,
+                   let volume = message["volume"] as? Double,
+                   let pureAlcohol = message["pureAlcohol"] as? Double,
+                   let calories = message["calories"] as? Double,
+                   let timestampRaw = message["timestamp"] as? TimeInterval {
+                    
+                    let date = Date(timeIntervalSince1970: timestampRaw)
+                    let newEvent = DrinkEvent(timestamp: date, drinkName: name, volumeConsumedML: volume, pureAlcoholML: pureAlcohol, calories: calories)
+                    
+                    self.lastReceivedDrinkEvent = newEvent
+                    print("📲 Gole recebido do outro dispositivo!")
+                }
+                
+            case "END_PARTY":
+                self.isRemotePartyStarted = false // Isso fecha o sheet do relógio
+                self.shouldEndParty = true // Avisa o iPhone pra voltar pra lista
+                print("📲 O outro dispositivo encerrou a festa!")
+                
+            default:
+                break
             }
         }
     }
     
-    // MARK: - Métodos Obrigatórios Apenas no iOS
-    #if os(iOS)
-    func sessionDidBecomeInactive(_ session: WCSession) {
-        // Usado para transição de troca de Apple Watch pelo usuário (se ele tiver 2 relógios)
+    // encerrar festa
+    func sendEndPartyCommand() {
+        let message: [String: Any] = ["command": "END_PARTY"]
+        WCSession.default.sendMessage(message, replyHandler: nil)
     }
+
     
-    func sessionDidDeactivate(_ session: WCSession) {
-        // Reativa a sessão caso o relógio tenha trocado
-        WCSession.default.activate()
-    }
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    
+    #if os(iOS)
+    func sessionDidBecomeInactive(_ session: WCSession) {}
+    func sessionDidDeactivate(_ session: WCSession) { WCSession.default.activate() }
     #endif
 }

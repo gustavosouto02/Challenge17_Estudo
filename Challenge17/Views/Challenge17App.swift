@@ -13,7 +13,7 @@ struct Challenge17App: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .modelContainer(for: DrinkEvent.self)
+                .modelContainer(for: [DrinkEvent.self, DrinkArsenal.self])
         }
     }
 }

@@ -18,6 +18,6 @@ struct WatchChallenge17_Watch_AppApp: App {
             ContentView()
                 .environment(workoutManager)
         }
-        .modelContainer(for: DrinkEvent.self)
+        .modelContainer(for: [DrinkEvent.self, DrinkArsenal.self])
     }
 }

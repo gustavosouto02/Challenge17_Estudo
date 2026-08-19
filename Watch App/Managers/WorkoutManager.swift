@@ -25,7 +25,7 @@ final class WorkoutManager: NSObject, HKWorkoutSessionDelegate, HKLiveWorkoutBui
     // O tipo .dance é ideal pois conta o batimento e calorias focado no movimento do braço/corpo solto.
     func startWorkout() {
         let configuration = HKWorkoutConfiguration()
-        configuration.activityType = .dance
+        configuration.activityType = .cardioDance
         configuration.locationType = .indoor
         
         let healthStore = HealthKitManager.shared.healthStore

@@ -52,6 +52,7 @@
 				Shared/Managers/BACCalculator.swift,
 				Shared/Managers/HealthKitManager.swift,
 				Shared/Managers/WatchConnectivityManager.swift,
+				Shared/Models/DrinkArsenal.swift,
 				Shared/Models/DrinkEvent.swift,
 				Shared/Models/DrinkModel.swift,
 				Shared/Models/UserProfile.swift,
@@ -381,6 +382,7 @@
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "Precisamos do healthkit para acessar seus dados de sexo, peso, altura";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Precisamos do healthkit para acessar seus dados de sexo, peso, altura";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Precisamos salvar seus treinos de dança e calorias queimadas durante a festa.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Precisamos para medir os passos";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -417,6 +419,7 @@
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "Precisamos do healthkit para acessar seus dados de sexo, peso, altura";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Precisamos do healthkit para acessar seus dados de sexo, peso, altura";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Precisamos salvar seus treinos de dança e calorias queimadas durante a festa.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Precisamos para medir os passos";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

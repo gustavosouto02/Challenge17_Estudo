@@ -11,17 +11,17 @@ import SwiftData
 import WatchKit
 import HealthKit
 
+
 struct WatchPartyView: View {
+    // Recebemos o arsenal (seja da lista do próprio relógio, ou do WCSession vindo do iPhone)
+    @Bindable var arsenal: DrinkArsenal
+    
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \DrinkEvent.timestamp) private var eventHistory: [DrinkEvent]
-    
     @Environment(WorkoutManager.self) private var workoutManager
-    @Bindable var connectivityManager = WatchConnectivityManager.shared
     
-    // Controla qual aba está ativa (começa no 1)
     @State private var selectedTab = 1
     @State private var isSessionEnded = false
-
     
     var userProfile: UserProfile {
         UserProfile(weightKg: HealthKitManager.shared.userWeightKg ?? 70.0,
@@ -33,29 +33,42 @@ struct WatchPartyView: View {
     
     var body: some View {
         if isSessionEnded {
-            // 🔹 Mostra o resumo
             PartySummaryView()
         } else {
             TabView(selection: $selectedTab) {
-                
-                // 🔹 ABA 1: Dashboard Principal (BAC e Métricas)
-                dashboardTab
-                    .tag(1)
-                
-                // 🔹 ABA 2: Adicionar Bebidas
-                drinksTab
-                    .tag(2)
-                
-                // 🔹 ABA 3: Controles
-                controlsTab
-                    .tag(3)
+                dashboardTab.tag(1)
+                drinksTab.tag(2)
+                controlsTab.tag(3)
             }
-            .tabViewStyle(.verticalPage) // Padrão nativo para exercícios no watchOS 10+
+            .tabViewStyle(.verticalPage)
             .onAppear {
                 if !workoutManager.isRunning {
-                    workoutManager.startWorkout()
+                    try? modelContext.delete(model: DrinkEvent.self)
+                    workoutManager.startWorkout() }
+                // 🔹 Se o usuário der Start pelo Relógio, nós mandamos o iPhone ligar a festa de lá!
+                WatchConnectivityManager.shared.sendStartPartyCommand(with: arsenal.drinks)
+            }
+            // 🔹 Se o usuário editar a bebida no iPhone, a rede atualiza essa variável:
+            .onChange(of: WatchConnectivityManager.shared.remoteDrinksStart) { _, newDrinks in
+                if !newDrinks.isEmpty {
+                    // Nós injetamos as novas bebidas no Arsenal do relógio, e a UI muda na hora!
+                    arsenal.drinks = newDrinks
+                    WKInterfaceDevice.current().play(.click) // Vibra para avisar que a bebida mudou!
                 }
             }
+            .onChange(of: WatchConnectivityManager.shared.lastReceivedDrinkEvent) { _, newEvent in
+                if let event = newEvent {
+                    // MÁGICA: Pega o gole que chegou pelo ar e salva no banco local!
+                    modelContext.insert(event)
+                }
+            }
+            .onChange(of: WatchConnectivityManager.shared.shouldEndParty) { _, end in
+                if end {
+                    workoutManager.endWorkout()
+                    isSessionEnded = true // Joga o relógio pra tela do BAC Máximo
+                }
+            }
+
         }
     }
     
@@ -66,31 +79,24 @@ struct WatchPartyView: View {
             let currentBAC = BACCalculator.currentBAC(events: eventHistory, profile: userProfile, currentDate: context.date)
             
             VStack(spacing: 8) {
-                // Métricas do Workout
                 HStack(spacing: 12) {
                     if let startDate = workoutManager.session?.startDate {
                         VStack {
-                            Text(startDate, style: .timer)
-                                .font(.system(size: 14, weight: .semibold, design: .rounded).monospacedDigit())
-                                .foregroundColor(.yellow)
+                            Text(startDate, style: .timer).font(.system(size: 14, weight: .semibold, design: .rounded).monospacedDigit()).foregroundColor(.yellow)
                             Text("Festa").font(.system(size: 9)).foregroundColor(.secondary)
                         }
                     }
-                    
                     VStack {
                         HStack(spacing: 2) {
                             Image(systemName: "heart.fill").foregroundColor(.red)
-                            Text(String(format: "%.0f", workoutManager.heartRate))
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                            Text(String(format: "%.0f", workoutManager.heartRate)).font(.system(size: 14, weight: .bold, design: .rounded))
                         }
                         Text("BPM").font(.system(size: 9)).foregroundColor(.secondary)
                     }
-                    
                     VStack {
                         HStack(spacing: 2) {
                             Image(systemName: "flame.fill").foregroundColor(.orange)
-                            Text(String(format: "%.0f", workoutManager.activeEnergy))
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                            Text(String(format: "%.0f", workoutManager.activeEnergy)).font(.system(size: 14, weight: .bold, design: .rounded))
                         }
                         Text("Kcal").font(.system(size: 9)).foregroundColor(.secondary)
                     }
@@ -98,20 +104,15 @@ struct WatchPartyView: View {
                 
                 Divider()
                 
-                // Cálculo do BAC Atual
                 VStack(spacing: 0) {
                     Text(String(format: "%.3f g/L", currentBAC))
                         .font(.system(size: 34, weight: .black, design: .rounded))
                         .foregroundColor(bacColor(for: currentBAC))
-                    
-                    Text("Alcoolemia (BAC)")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                    Text("Alcoolemia (BAC)").font(.caption2).foregroundColor(.secondary)
                 }
                 
                 Spacer()
                 
-                // Resumo
                 HStack {
                     VStack {
                         Text("\(totalCopos)").font(.headline)
@@ -131,71 +132,54 @@ struct WatchPartyView: View {
     
     private var drinksTab: some View {
         VStack {
-            Text("Registrar Consumo")
-                .font(.caption)
-                .bold()
-                .padding(.bottom, 4)
+            Text("Registrar Consumo").font(.caption).bold().padding(.bottom, 4)
             
-            if connectivityManager.selectedDrinks.isEmpty {
-                Text("Aguardando iPhone...")
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-            } else {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                    ForEach(connectivityManager.selectedDrinks) { drink in
-                        Button(action: {
-                            registerDrink(drink)
-                            // 🔹 Mágica de UX: Volta automaticamente pro Dashboard após bater no drink!
-                            withAnimation { selectedTab = 1 }
-                        }) {
-                            VStack(spacing: 4) {
-                                Image(systemName: drink.iconName).font(.title3)
-                                Text(drink.name).font(.system(size: 11, weight: .bold)).lineLimit(1)
-                                Text("\(String(format: "%.0f", drink.defaultVolumeML))ml").font(.system(size: 9)).foregroundColor(.secondary)
-                            }
-                            .frame(height: 55)
-                            .frame(maxWidth: .infinity)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                // 🔹 Agora iteramos diretamente sobre o array de drinks do arsenal!
+                ForEach(arsenal.drinks) { drink in
+                    Button(action: {
+                        registerDrink(drink)
+                        withAnimation { selectedTab = 1 }
+                    }) {
+                        VStack(spacing: 4) {
+                            Image(systemName: drink.iconName).font(.title3)
+                            Text(drink.name).font(.system(size: 11, weight: .bold)).lineLimit(1)
+                            Text("\(String(format: "%.0f", drink.defaultVolumeML))ml").font(.system(size: 9)).foregroundColor(.secondary)
                         }
-                        .tint(.indigo)
+                        .frame(height: 55).frame(maxWidth: .infinity)
                     }
+                    .tint(.indigo)
                 }
             }
         }
     }
     
-        private var controlsTab: some View {
+    private var controlsTab: some View {
         VStack {
             Button(action: {
                 workoutManager.endWorkout()
-                // 🔹 Diz para a interface que a festa acabou
                 isSessionEnded = true
             }) {
                 HStack {
                     Image(systemName: "xmark")
                     Text("Encerrar Festa")
                 }
-                .font(.headline)
-                .foregroundColor(.red)
+                .font(.headline).foregroundColor(.red)
             }
             .tint(.red.opacity(0.2))
         }
     }
-
-    
-    // MARK: - Funções de Apoio
     
     private func registerDrink(_ drink: DrinkModel) {
         let calories = drink.defaultVolumeML * drink.kcalPerML
         let pureAlcohol = drink.defaultVolumeML * drink.pureAlcoholPerML
+        let newEvent = DrinkEvent(drinkName: drink.name, volumeConsumedML: drink.defaultVolumeML, pureAlcoholML: pureAlcohol, calories: calories)
         
-        let newEvent = DrinkEvent(
-            drinkName: drink.name,
-            volumeConsumedML: drink.defaultVolumeML,
-            pureAlcoholML: pureAlcohol,
-            calories: calories
-        )
         modelContext.insert(newEvent)
         WKInterfaceDevice.current().play(.success)
+        
+        // 🔹 Dispara pro iPhone o gole que você acabou de dar no Watch!
+        WatchConnectivityManager.shared.sendDrinkEvent(newEvent)
     }
     
     private func bacColor(for bac: Double) -> Color {

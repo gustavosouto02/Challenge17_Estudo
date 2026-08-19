@@ -15,6 +15,8 @@ struct PartySummaryView: View {
     // Pegamos o histórico pra fazer os cálculos finais
     @Query(sort: \DrinkEvent.timestamp) private var eventHistory: [DrinkEvent]
     @Environment(WorkoutManager.self) private var workoutManager
+    @Environment(\.dismiss) private var dismiss
+
     
     // O Environment do banco nos permite "limpar" os dados para a próxima festa
     @Environment(\.modelContext) private var modelContext
@@ -120,14 +122,19 @@ struct PartySummaryView: View {
                 
                 // BOTÃO FINAL
                 Button(action: {
-                    // Limpa o banco de dados local para a próxima festa!
                     try? modelContext.delete(model: DrinkEvent.self)
                     
-                    // Fecha o App do Watch
-                    exit(0)
+                    // Avisa o iPhone para fechar também
+                    WatchConnectivityManager.shared.sendEndPartyCommand()
+                    
+                    // Fecha graciosamente as janelas e volta pra lista de arsenais no relógio
+                    WatchConnectivityManager.shared.isRemotePartyStarted = false
+                    WatchConnectivityManager.shared.shouldEndParty = false
+                    dismiss()
                 }) {
                     Text("Finalizar e Fechar")
                         .bold()
+
                 }
                 .tint(.indigo)
                 .padding(.top, 8)
