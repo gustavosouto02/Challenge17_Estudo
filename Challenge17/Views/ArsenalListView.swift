@@ -57,6 +57,12 @@ struct ArsenalListView: View {
             .sheet(isPresented: $showingCreator) {
                 ArsenalCreatorView()
             }
+            .onAppear {
+                WatchConnectivityManager.shared.sendArsenals(arsenals)
+            }
+            .onChange(of: arsenals) { oldValue, newValue in
+                WatchConnectivityManager.shared.sendArsenals(newValue)
+            }
         }
     }
     

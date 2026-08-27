@@ -8,8 +8,10 @@
 import Foundation
 import SwiftUI
 import SwiftData
+import SwiftData
 import WatchKit
 import HealthKit
+import WidgetKit
 
 
 struct WatchPartyView: View {
@@ -60,6 +62,7 @@ struct WatchPartyView: View {
                 if let event = newEvent {
                     // MÁGICA: Pega o gole que chegou pelo ar e salva no banco local!
                     modelContext.insert(event)
+                    updateWidgetBAC(with: event)
                 }
             }
             .onChange(of: WatchConnectivityManager.shared.shouldEndParty) { _, end in
@@ -68,7 +71,11 @@ struct WatchPartyView: View {
                     isSessionEnded = true // Joga o relógio pra tela do BAC Máximo
                 }
             }
-
+            .onOpenURL { url in
+                if url.absoluteString == "challenge17://addDrink" {
+                    selectedTab = 2
+                }
+            }
         }
     }
     
@@ -178,8 +185,28 @@ struct WatchPartyView: View {
         modelContext.insert(newEvent)
         WKInterfaceDevice.current().play(.success)
         
+        // Atualiza a Widget repassando o evento recém-criado
+        updateWidgetBAC(with: newEvent)
+        
         // 🔹 Dispara pro iPhone o gole que você acabou de dar no Watch!
         WatchConnectivityManager.shared.sendDrinkEvent(newEvent)
+    }
+    
+    private func updateWidgetBAC(with newEvent: DrinkEvent? = nil) {
+        var allEvents = eventHistory
+        if let newEvent = newEvent {
+            allEvents.append(newEvent)
+        }
+        let currentBAC = BACCalculator.currentBAC(events: allEvents, profile: userProfile, currentDate: Date())
+        
+        // Salva o BAC. Tentamos no App Group, mas também no standard (caso o Widget esteja embutido no target principal)
+        if let groupDefaults = UserDefaults(suiteName: "group.challenge17") {
+            groupDefaults.set(currentBAC, forKey: "currentBAC")
+        }
+        UserDefaults.standard.set(currentBAC, forKey: "currentBAC")
+        
+        // Força a complication a se redesenhar com o novo valor
+        WidgetCenter.shared.reloadAllTimelines()
     }
     
     private func bacColor(for bac: Double) -> Color {

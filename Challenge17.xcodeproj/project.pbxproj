@@ -7,11 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BB1E9AFF3040E2C400125F7E /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BB1E9AFE3040E2C400125F7E /* WidgetKit.framework */; };
+		BB1E9B013040E2C400125F7E /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BB1E9B003040E2C400125F7E /* SwiftUI.framework */; };
+		BB1E9B103040E2C500125F7E /* BACWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BB1E9AFC3040E2C400125F7E /* BACWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BB8233343034FCC300D75C2C /* WatchChallenge17 Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = BB82332A3034FCC200D75C2C /* WatchChallenge17 Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BB823350303622C500D75C2C /* .gitignore in Sources */ = {isa = PBXBuildFile; fileRef = BB82334F303622C500D75C2C /* .gitignore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		BB1E9B0E3040E2C500125F7E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BB8232FE3034F7E000D75C2C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BB1E9AFB3040E2C400125F7E;
+			remoteInfo = BACWidgetExtension;
+		};
 		BB8233323034FCC300D75C2C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = BB8232FE3034F7E000D75C2C /* Project object */;
@@ -22,6 +32,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		BB1E9B153040E2C500125F7E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BB1E9B103040E2C500125F7E /* BACWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BB8233383034FCC300D75C2C /* Embed Watch Content */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -36,6 +57,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		BB1E9AFC3040E2C400125F7E /* BACWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BACWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB1E9AFE3040E2C400125F7E /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		BB1E9B003040E2C400125F7E /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		BB1E9B193040E5E800125F7E /* BACWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BACWidgetExtension.entitlements; sourceTree = "<group>"; };
 		BB8233063034F7E000D75C2C /* Challenge17.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Challenge17.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB82332A3034FCC200D75C2C /* WatchChallenge17 Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WatchChallenge17 Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB8233393034FDCC00D75C2C /* WatchChallenge17 Watch App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "WatchChallenge17 Watch App.entitlements"; sourceTree = "<group>"; };
@@ -44,6 +69,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		BB1E9B143040E2C500125F7E /* Exceptions for "BACWidget" folder in "BACWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = BB1E9AFB3040E2C400125F7E /* BACWidgetExtension */;
+		};
 		BB8233423034FF1A00D75C2C /* Exceptions for "Challenge17" folder in "WatchChallenge17 Watch App" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -62,6 +94,14 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		BB1E9B023040E2C400125F7E /* BACWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BB1E9B143040E2C500125F7E /* Exceptions for "BACWidget" folder in "BACWidgetExtension" target */,
+			);
+			path = BACWidget;
+			sourceTree = "<group>";
+		};
 		BB8233083034F7E000D75C2C /* Challenge17 */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -78,6 +118,15 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		BB1E9AF93040E2C400125F7E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB1E9B013040E2C400125F7E /* SwiftUI.framework in Frameworks */,
+				BB1E9AFF3040E2C400125F7E /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BB8233033034F7E000D75C2C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -95,14 +144,26 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		BB1E9AFD3040E2C400125F7E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BB1E9AFE3040E2C400125F7E /* WidgetKit.framework */,
+				BB1E9B003040E2C400125F7E /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		BB8232FD3034F7E000D75C2C = {
 			isa = PBXGroup;
 			children = (
+				BB1E9B193040E5E800125F7E /* BACWidgetExtension.entitlements */,
 				BB82334F303622C500D75C2C /* .gitignore */,
 				BB82333A3034FE1F00D75C2C /* WatchChallenge17-Watch-App-Info.plist */,
 				BB8233393034FDCC00D75C2C /* WatchChallenge17 Watch App.entitlements */,
 				BB8233083034F7E000D75C2C /* Challenge17 */,
 				BB82332B3034FCC200D75C2C /* Watch App */,
+				BB1E9B023040E2C400125F7E /* BACWidget */,
+				BB1E9AFD3040E2C400125F7E /* Frameworks */,
 				BB8233073034F7E000D75C2C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -112,6 +173,7 @@
 			children = (
 				BB8233063034F7E000D75C2C /* Challenge17.app */,
 				BB82332A3034FCC200D75C2C /* WatchChallenge17 Watch App.app */,
+				BB1E9AFC3040E2C400125F7E /* BACWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -119,6 +181,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		BB1E9AFB3040E2C400125F7E /* BACWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB1E9B113040E2C500125F7E /* Build configuration list for PBXNativeTarget "BACWidgetExtension" */;
+			buildPhases = (
+				BB1E9AF83040E2C400125F7E /* Sources */,
+				BB1E9AF93040E2C400125F7E /* Frameworks */,
+				BB1E9AFA3040E2C400125F7E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BB1E9B023040E2C400125F7E /* BACWidget */,
+			);
+			name = BACWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = BACWidgetExtension;
+			productReference = BB1E9AFC3040E2C400125F7E /* BACWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		BB8233053034F7E000D75C2C /* Challenge17 */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = BB8233113034F7E200D75C2C /* Build configuration list for PBXNativeTarget "Challenge17" */;
@@ -150,10 +234,12 @@
 				BB8233263034FCC200D75C2C /* Sources */,
 				BB8233273034FCC200D75C2C /* Frameworks */,
 				BB8233283034FCC200D75C2C /* Resources */,
+				BB1E9B153040E2C500125F7E /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				BB1E9B0F3040E2C500125F7E /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				BB82332B3034FCC200D75C2C /* Watch App */,
@@ -175,6 +261,9 @@
 				LastSwiftUpdateCheck = 2640;
 				LastUpgradeCheck = 2640;
 				TargetAttributes = {
+					BB1E9AFB3040E2C400125F7E = {
+						CreatedOnToolsVersion = 26.4;
+					};
 					BB8233053034F7E000D75C2C = {
 						CreatedOnToolsVersion = 26.4;
 					};
@@ -199,11 +288,19 @@
 			targets = (
 				BB8233053034F7E000D75C2C /* Challenge17 */,
 				BB8233293034FCC200D75C2C /* WatchChallenge17 Watch App */,
+				BB1E9AFB3040E2C400125F7E /* BACWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		BB1E9AFA3040E2C400125F7E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BB8233043034F7E000D75C2C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -221,6 +318,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		BB1E9AF83040E2C400125F7E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BB8233023034F7E000D75C2C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -239,6 +343,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		BB1E9B0F3040E2C500125F7E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BB1E9AFB3040E2C400125F7E /* BACWidgetExtension */;
+			targetProxy = BB1E9B0E3040E2C500125F7E /* PBXContainerItemProxy */;
+		};
 		BB8233333034FCC300D75C2C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = BB8233293034FCC200D75C2C /* WatchChallenge17 Watch App */;
@@ -247,6 +356,74 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		BB1E9B123040E2C500125F7E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = BACWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4649B2Z4DA;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BACWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BACWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.gustavosouto.Challenge17.watchkitapp.BACWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.4;
+			};
+			name = Debug;
+		};
+		BB1E9B133040E2C500125F7E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = BACWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4649B2Z4DA;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BACWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BACWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.gustavosouto.Challenge17.watchkitapp.BACWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.4;
+			};
+			name = Release;
+		};
 		BB82330F3034F7E200D75C2C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -521,6 +698,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		BB1E9B113040E2C500125F7E /* Build configuration list for PBXNativeTarget "BACWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB1E9B123040E2C500125F7E /* Debug */,
+				BB1E9B133040E2C500125F7E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		BB8233013034F7E000D75C2C /* Build configuration list for PBXProject "Challenge17" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

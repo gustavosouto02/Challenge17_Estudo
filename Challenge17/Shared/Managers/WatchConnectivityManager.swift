@@ -9,6 +9,12 @@ import Foundation
 import WatchConnectivity
 import Observation
 
+struct TransferableArsenal: Codable, Identifiable, Equatable {
+    let id: UUID
+    let name: String
+    let drinks: [DrinkModel]
+}
+
 @Observable
 final class WatchConnectivityManager: NSObject, WCSessionDelegate {
     static let shared = WatchConnectivityManager()
@@ -18,6 +24,7 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
     var isRemotePartyStarted = false
     var lastReceivedDrinkEvent: DrinkEvent?
     var shouldEndParty = false
+    var receivedArsenals: [TransferableArsenal]? = nil
 
     
     private override init() {
@@ -106,6 +113,27 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
         WCSession.default.sendMessage(message, replyHandler: nil)
     }
 
+    // enviar arsenais atualizados
+    func sendArsenals(_ arsenals: [DrinkArsenal]) {
+        let transferable = arsenals.map { TransferableArsenal(id: $0.id, name: $0.name, drinks: $0.drinks) }
+        do {
+            let data = try JSONEncoder().encode(transferable)
+            let context: [String: Any] = ["arsenalsData": data]
+            try WCSession.default.updateApplicationContext(context)
+        } catch {
+            print("Erro ao encodar ou enviar arsenais: \(error)")
+        }
+    }
+    
+    func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String : Any]) {
+        if let data = applicationContext["arsenalsData"] as? Data,
+           let arsenals = try? JSONDecoder().decode([TransferableArsenal].self, from: data) {
+            Task { @MainActor in
+                self.receivedArsenals = arsenals
+                print("📲 Arsenais recebidos via ApplicationContext!")
+            }
+        }
+    }
     
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
     

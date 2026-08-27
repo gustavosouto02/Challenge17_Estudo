@@ -10,7 +10,8 @@ import SwiftUI
 import SwiftData
 
 struct WatchArsenalListView: View {
-    // O SwiftData se encarrega de sincronizar os arsenais do iPhone pra cá (via iCloud)
+    @Environment(\.modelContext) private var modelContext
+    // O SwiftData se encarrega de sincronizar os arsenais do iPhone pra cá (via iCloud, ou WCSession caso falte CloudKit)
     @Query(sort: \DrinkArsenal.name) private var arsenals: [DrinkArsenal]
     
     // Escuta se o iPhone mandou um comando de Start Party
@@ -44,6 +45,21 @@ struct WatchArsenalListView: View {
             // Cria um Arsenal temporário só pro relógio espelhar o iPhone
             let remoteArsenal = DrinkArsenal(name: "Festa do iPhone", drinks: connectivity.remoteDrinksStart)
             WatchPartyView(arsenal: remoteArsenal)
+        }
+        .onChange(of: connectivity.receivedArsenals) { oldValue, newArsenals in
+            guard let newArsenals = newArsenals else { return }
+            syncArsenals(newArsenals)
+        }
+    }
+    
+    private func syncArsenals(_ received: [TransferableArsenal]) {
+        // Remove os antigos e adiciona os novos que chegaram do iPhone
+        for arsenal in arsenals {
+            modelContext.delete(arsenal)
+        }
+        for tArsenal in received {
+            let newArsenal = DrinkArsenal(id: tArsenal.id, name: tArsenal.name, drinks: tArsenal.drinks)
+            modelContext.insert(newArsenal)
         }
     }
 }
